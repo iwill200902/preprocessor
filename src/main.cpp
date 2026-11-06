@@ -2,7 +2,7 @@
 #include <fstream>
 #include <string>
 #include <iterator>
-#include <cerrno>
+#include <cstring>
 
 int main(int argc, char* argv[]){
     if(argc < 2){
