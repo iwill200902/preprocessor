@@ -2,17 +2,18 @@
 #include <fstream>
 #include <string>
 #include <iterator>
+#include <cerrno>
 
 int main(int argc, char* argv[]){
     if(argc < 2){
-        //エラー出力
+        std::cerr << "usage: pp <file>" << std::endl;
         return 1;
     }
 
     //一旦1個想定
     std::ifstream sourcefile(argv[1], std::ios::binary);
     if(!sourcefile){
-        std::cerr << "ファイルを開けませんでした" << std::endl;
+        std::cerr << "pp: error: cannot open file " << argv[1] << ": " << std::strerror(errno) << std::endl;
         return 1;
     }
 
