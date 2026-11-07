@@ -3,6 +3,9 @@
 #include <string>
 #include <iterator>
 #include <cstring>
+#include <cerrno>
+
+std::string normalizeNewlines(const std::string& sourcecode);
 
 int main(int argc, char* argv[]){
     if(argc < 2){
@@ -22,7 +25,27 @@ int main(int argc, char* argv[]){
         std::istreambuf_iterator<char>()
     );
 
-    std::cout << sourcecode;
+    std::cout << normalizeNewlines(sourcecode);
 
     return 0;
+}
+
+std::string normalizeNewlines(const std::string& sourcecode){
+    std::string converted_code;
+    converted_code.reserve(sourcecode.size());    
+
+    for(std::size_t i = 0; i < sourcecode.size(); i++){
+        if(sourcecode[i] == '\r'){
+            converted_code.push_back('\n');
+            if((i + 1) < sourcecode.size() && sourcecode[i + 1] == '\n'){
+                i++;
+            }else{
+                //Do Nothing
+            }
+        }else{
+            converted_code.push_back(sourcecode[i]);
+        }
+    }
+
+    return converted_code;
 }
