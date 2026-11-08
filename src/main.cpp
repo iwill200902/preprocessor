@@ -2,10 +2,16 @@
 #include <fstream>
 #include <string>
 #include <iterator>
+#include <vector>
 #include <cstring>
 #include <cerrno>
 
+constexpr const char* ERROR_COLOR = "\033[01;31m";
+constexpr const char* WARNING_COLOR = "\033[01;35m";
+constexpr const char* WARNING_COLOR = "\033[m";
+
 std::string normalizeNewlines(const std::string& sourcecode);
+void spliceLines(std::string& code, std::vector<std::size_t>& record);
 
 int main(int argc, char* argv[]){
     if(argc < 2){
@@ -13,10 +19,11 @@ int main(int argc, char* argv[]){
         return 1;
     }
 
+    std::vector<std::size_t> record;
     //一旦1個想定
     std::ifstream sourcefile(argv[1], std::ios::binary);
     if(!sourcefile){
-        std::cerr << "pp: error: cannot open file " << argv[1] << ": " << std::strerror(errno) << std::endl;
+        std::cerr << "pp: " << ERROR_COLOR << "error" << COLOR_RESET << ": cannot open file " << argv[1] << ": " << std::strerror(errno) << std::endl;
         return 1;
     }
 
@@ -25,7 +32,9 @@ int main(int argc, char* argv[]){
         std::istreambuf_iterator<char>()
     );
 
-    std::cout << normalizeNewlines(sourcecode);
+    std::string converted_code = normalizeNewlines(sourcecode);
+    spliceLines(converted_code, record);
+    std::cout << converted_code;
 
     return 0;
 }
@@ -48,4 +57,37 @@ std::string normalizeNewlines(const std::string& sourcecode){
     }
 
     return converted_code;
+}
+
+void spliceLines(std::string& code, std::vector<std::size_t>& record){
+    std::size_t write_pointer = 0;
+
+    if(code.size() != 0 && code[code.size() - 1] != '\n'){
+        code.push_back('\n');
+    }else{
+        //Do Nothing
+    }
+
+    for(std::size_t read_pointer = 0; read_pointer < code.size(); read_pointer++){
+        if(code[read_pointer] == '\\'){
+            if((read_pointer + 1) < (code.size() - 1) && code[read_pointer + 1] == '\n'){
+                record.push_back(write_pointer);
+                read_pointer++;
+                continue;
+            }else if((read_pointer + 1) == (code.size() - 1) && code[read_pointer + 1] == '\n'){
+                std::cerr << "pp: " << WARNING_COLOR << "warning" << COLOR_RESET << ": backslash-newline at end of file" << std::endl;
+                read_pointer++;
+            }else{
+                //Do Nothing
+            }
+        }else{
+            //Do Nothing
+        }
+        code[write_pointer] = code[read_pointer];
+        write_pointer++;
+    }
+
+    code.resize(write_pointer);
+
+    return;
 }
