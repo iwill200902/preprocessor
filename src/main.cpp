@@ -8,7 +8,7 @@
 
 constexpr const char* ERROR_COLOR = "\033[01;31m";
 constexpr const char* WARNING_COLOR = "\033[01;35m";
-constexpr const char* WARNING_COLOR = "\033[m";
+constexpr const char* COLOR_RESET = "\033[m";
 
 std::string normalizeNewlines(const std::string& sourcecode);
 void spliceLines(std::string& code, std::vector<std::size_t>& record);
