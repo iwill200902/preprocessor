@@ -14,7 +14,13 @@ pass=0
 fail=0
 
 for f in tests/cases/*.c; do
-    expected=$(gcc -std=c2x -E -P "$f" | normalize)
+    expect_file="${f%.c}.expect"
+    if [ -f "$expect_file" ]; then
+        expected=$(normalize < "$expect_file")
+    else
+        expected=$(gcc -std=c2x -E -P "$f" | normalize)
+    fi
+    
     actual=$("$PP" "$f" | normalize)
 
     if [ "$expected" = "$actual" ]; then
