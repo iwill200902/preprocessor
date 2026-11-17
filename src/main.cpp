@@ -10,8 +10,14 @@ constexpr const char* ERROR_COLOR = "\033[01;31m";
 constexpr const char* WARNING_COLOR = "\033[01;35m";
 constexpr const char* COLOR_RESET = "\033[m";
 
+struct LiteralEnd{
+    std::size_t end;
+    bool closed;
+};
+
 std::string normalizeNewlines(const std::string& sourcecode);
 void spliceLines(std::string& code, std::vector<std::size_t>& record);
+LiteralEnd skipLiteral(const std::string& code, std::size_t start);
 
 int main(int argc, char* argv[]){
     if(argc < 2){
@@ -90,4 +96,33 @@ void spliceLines(std::string& code, std::vector<std::size_t>& record){
     code.resize(write_pointer);
 
     return;
+}
+
+LiteralEnd skipLiteral(const std::string& code, std::size_t start){
+    char start_char = code[start];
+    std::size_t read_pointer = start + 1;
+    LiteralEnd return_value = {code.size(), false};
+
+    while (read_pointer < code.size())
+    {
+        if(code[read_pointer] == start_char){
+            return_value.end = read_pointer + 1;
+            return_value.closed = true;
+
+            break;
+        }else if(code[read_pointer] == '\n'){
+            return_value.end = read_pointer + 1;
+            return_value.closed = false;
+
+            break;
+        }else if(code[read_pointer] == '\\'){
+            read_pointer++;
+        }else{
+            //Do Nothing
+        }
+
+        read_pointer++;
+    }
+    
+    return return_value;
 }
