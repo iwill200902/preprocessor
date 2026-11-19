@@ -111,7 +111,7 @@ LiteralEnd skipLiteral(const std::string& code, std::size_t start){
 
             break;
         }else if(code[read_pointer] == '\n'){
-            return_value.end = read_pointer + 1;
+            return_value.end = read_pointer;
             return_value.closed = false;
 
             break;
